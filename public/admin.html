@@ -18,6 +18,12 @@
     <button id="tombol" class="btn">Masuk</button>
     <p id="pesanLogin" role="alert"></p>
   </form>
+  <section id="kelola" hidden>
+    <p id="pesanKelola" role="alert"></p>
+    <div class="kotak"><h2>Deposit masuk</h2><div id="adminDeposit"></div></div>
+    <div class="kotak"><h2>Pesanan</h2><div id="adminOrder"></div></div>
+    <div class="kotak"><h2>Gambar QRIS</h2><img id="lihatQris" class="bukti" alt="QRIS saat ini" hidden><label>Unggah QRIS pembayaran<input id="unggahQris" type="file" accept="image/*"></label></div>
+  </section>
   <form id="panel" hidden>
     <fieldset id="isian">
     <div class="atas"><h1>Panel Admin</h1><a href="/" target="_blank" rel="noopener">Lihat toko</a><button type="button" id="keluar">Keluar</button></div>
@@ -29,6 +35,8 @@
     </fieldset>
   </form>
 </main>
+<script src="/img.js"></script>
 <script src="/admin.js"></script>
+<script src="/kelola.js"></script>
 </body>
 </html>

@@ -10,16 +10,26 @@
 <div class="latar" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="berjalan"><div id="jalur"></div></div>
 <header class="wrap nav">
-  <a class="logo" href="/" data-t="nama"></a>
-  <nav><a href="#harga">Katalog</a><a href="#cara">Cara order</a><a href="#faq">FAQ</a><a id="masuk" href="/masuk">Masuk</a></nav>
+  <a class="logo" href="#beranda" data-t="nama"></a>
+  <a id="pil" class="pil" href="/masuk">Masuk</a>
 </header>
 <main>
-  <section class="wrap hero">
-    <h1 data-t="judul"></h1>
-    <p data-t="deskripsi"></p>
-    <a class="btn" href="#harga" data-t="tombol"></a>
-  </section>
-  <section class="wrap" id="harga">
+  <div class="hal" id="beranda">
+    <section class="wrap hero">
+      <h1 data-t="judul"></h1>
+      <p data-t="deskripsi"></p>
+      <a class="btn" href="#order" data-t="tombol"></a>
+      <a class="btn garis" href="#deposit">Isi Saldo</a>
+    </section>
+    <section class="wrap">
+      <div class="kartu saldo"><div><small>Saldo kamu</small><b class="angka">Rp0</b></div><a class="btn" href="#deposit">+ Isi</a></div>
+    </section>
+    <section class="wrap"><h2>Kategori</h2><div id="kategori" class="grid"></div></section>
+    <section class="wrap" id="cara"><h2>Cara order</h2><ol id="langkah" class="grid steps"></ol></section>
+    <section class="wrap" id="faq"><h2>Pertanyaan umum</h2><div id="tanya"></div></section>
+  </div>
+
+  <section class="wrap hal" id="order" hidden>
     <h2 data-t="judulProduk"></h2>
     <div id="tab" class="tab" role="group" aria-label="Kategori"></div>
     <input id="cari" type="search" placeholder="Cari aplikasi atau negara..." aria-label="Cari aplikasi atau negara">
@@ -30,13 +40,52 @@
     <div id="daftar" class="katalog"></div>
     <p id="kosong" hidden>Belum ada yang cocok.</p>
   </section>
-  <section class="wrap" id="cara"><h2>Cara order</h2><ol id="langkah" class="grid steps"></ol></section>
-  <section class="wrap" id="faq"><h2>Pertanyaan umum</h2><div id="tanya"></div></section>
+
+  <section class="wrap hal" id="deposit" hidden>
+    <h2>Deposit Saldo</h2>
+    <p class="perlu">Silakan <a href="/masuk">masuk atau daftar</a> dulu.</p>
+    <div class="anggota" hidden>
+      <form id="setor" class="kartu">
+        <p id="bayar" data-t="pembayaran"></p>
+        <img id="qris" alt="Kode QRIS pembayaran" hidden>
+        <label>Jumlah (Rp)<input id="jumlah" type="number" inputmode="numeric" min="1000" max="10000000" step="1" required></label>
+        <label>Bukti transfer<input id="bukti" type="file" accept="image/*" required></label>
+        <button class="btn">Kirim Bukti</button>
+        <p id="pesanSetor" role="status"></p>
+      </form>
+      <h2>Riwayat Deposit</h2>
+      <div id="riwayat"></div>
+    </div>
+  </section>
+
+  <section class="wrap hal" id="pesanan" hidden>
+    <h2>Pesanan Saya</h2>
+    <p class="perlu">Silakan <a href="/masuk">masuk atau daftar</a> dulu.</p>
+    <div class="anggota" hidden><div id="daftarPesanan"></div></div>
+  </section>
+
+  <section class="wrap hal" id="akun" hidden>
+    <h2>Akun</h2>
+    <p class="perlu">Belum masuk. <a href="/masuk">Masuk atau daftar</a></p>
+    <div class="anggota kartu" hidden>
+      <p>Username: <b id="namaAkun"></b></p>
+      <p>Saldo: <b class="angka">Rp0</b></p>
+      <button id="keluarAkun" class="btn">Keluar</button>
+    </div>
+  </section>
 </main>
-<a id="chat" class="btn chat" target="_blank" rel="noopener" hidden>Chat Admin</a>
 <footer class="wrap"><span data-t="footer"></span> · <a href="/admin">Panel Admin</a></footer>
+<a id="chat" class="btn chat" target="_blank" rel="noopener" hidden>Chat Admin</a>
+<nav class="bawah" aria-label="Menu utama">
+  <a href="#beranda"><span>⌂</span>Beranda</a>
+  <a href="#order"><span>＋</span>Order</a>
+  <a href="#deposit"><span>▤</span>Deposit</a>
+  <a href="#pesanan"><span>☰</span>Pesanan</a>
+  <a href="#akun"><span>◉</span>Akun</a>
+</nav>
 <script src="/gsap.js"></script>
 <script src="/scroll.js"></script>
+<script src="/img.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

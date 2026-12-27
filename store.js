@@ -2,11 +2,12 @@ export const defaults = {
   toko: {
     nama: "TokoNokos",
     judul: "Nomor virtual untuk terima kode OTP",
-    deskripsi: "Jaga nomor pribadi Anda tetap privat. Pilih layanan, pesan, lalu terima kodenya lewat chat.",
-    tombol: "Lihat harga",
+    deskripsi: "Jaga nomor pribadi Anda tetap privat. Isi saldo, pilih layanan, lalu nomor dan kode OTP muncul di menu Pesanan.",
+    tombol: "Order Sekarang",
     judulProduk: "Daftar harga",
-    pengumuman: "Order lewat WhatsApp • Nomor hanya untuk sekali verifikasi • Dilarang untuk penipuan dan spam",
+    pengumuman: "Bayar pakai saldo • Nomor hanya untuk sekali verifikasi • Dilarang untuk penipuan dan spam",
     whatsapp: "",
+    pembayaran: "Scan QRIS, lalu unggah bukti transfer.",
     warna: "#c81e1e",
     kategori: "Nokos Indonesia, Nokos Luar Negeri, Centang Biru",
     footer: "© TokoNokos",
@@ -19,9 +20,9 @@ export const defaults = {
     harga, pengiriman: "Proses admin", keterangan: "", foto: "", tersedia: true,
   })),
   langkah: [
-    { judul: "Pilih layanan", isi: "Tekan tombol Pesan pada layanan yang Anda mau." },
-    { judul: "Bayar", isi: "Admin mengirim total dan cara pembayaran di WhatsApp." },
-    { judul: "Terima OTP", isi: "Pakai nomornya, admin meneruskan kode yang masuk." },
+    { judul: "Isi saldo", isi: "Daftar, lalu deposit dan unggah bukti transfer. Saldo masuk setelah dikonfirmasi admin." },
+    { judul: "Order", isi: "Pilih layanan dan tekan Beli. Harga dipotong dari saldo." },
+    { judul: "Terima OTP", isi: "Nomor dan kode OTP muncul di menu Pesanan." },
   ],
   faq: [
     { judul: "Apa itu nokos?", isi: "Nomor kosong atau nomor virtual untuk menerima SMS verifikasi." },

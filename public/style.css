@@ -53,3 +53,29 @@ span.logo-app{display:grid;place-items:center;background:var(--warna);color:#fff
 .chat{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 6px 20px #0003}
 .chat[hidden]{display:none}
 footer{padding-bottom:88px}
+[hidden]{display:none!important}
+.pil{border:1px solid #e3caca;background:#fff;border-radius:99px;padding:8px 18px;font-weight:700;color:var(--warna)}
+.btn.garis{background:#fff;color:var(--warna);border:1px solid var(--warna)}
+.hero .btn{margin:4px}
+.kartu{display:block;background:#fff;border:1px solid #f0dede;border-radius:14px;padding:18px;margin-bottom:12px}
+.kartu small{display:block;color:#6b5252}
+.saldo{display:flex;justify-content:space-between;align-items:center}
+.saldo b{font-size:2rem}
+.baris-kartu{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
+.kartu.baris-kartu{padding:14px 18px}
+.besar{font-size:1.35rem}
+.otp{color:var(--warna);letter-spacing:1px}
+.lencana{flex:none;border-radius:99px;padding:3px 12px;font-size:.85rem;font-weight:700;background:#fff3d6;color:#7a5200}
+.lencana.selesai,.lencana.diterima{background:#dff5e6;color:#12652f}
+.lencana.batal,.lencana.ditolak{background:#fde2e2;color:#a11}
+#setor label{display:block;font-weight:600;margin-top:10px}
+#setor input{background:#fff;font-size:16px;margin:4px 0 8px}
+#setor .btn{width:100%}
+#bayar{white-space:pre-line}
+#qris{display:block;max-width:min(320px,100%);margin:12px auto;border-radius:10px}
+.bawah{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #f0dede;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bawah a{display:flex;flex-direction:column;align-items:center;min-height:48px;border-radius:12px;font-size:.78rem;color:#6b5252;padding-top:2px}
+.bawah span{font-size:1.25rem;line-height:1.3}
+.bawah a[aria-current]{background:#fdeaea;color:var(--warna);font-weight:700}
+.chat{bottom:calc(76px + env(safe-area-inset-bottom))}
+footer{padding-bottom:170px}
