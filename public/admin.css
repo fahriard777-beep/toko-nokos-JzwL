@@ -1,0 +1,26 @@
+body{background:#fdf3f3}
+.admin{max-width:900px;padding:16px}
+.kotak{background:#fff;border:1px solid #f0d4d4;border-top:4px solid var(--warna);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px #c81e1e12}
+.kotak h2{color:var(--warna);margin-bottom:6px}
+#login{max-width:380px;margin:48px auto}
+#login h1{font-size:1.8rem;color:var(--warna)}
+#login .btn{width:100%}
+#pesanLogin{color:#b3261e;margin-top:8px}
+#isian{border:0;min-width:0}
+label{display:block;font-size:.85rem;font-weight:600;min-width:0}
+/* 16px keeps iPhone from zooming in when a field is tapped */
+input{width:100%;min-height:44px;padding:8px 12px;border:1px solid #e3caca;border-radius:8px;font:400 16px system-ui,sans-serif;margin:4px 0 10px;background:#fff}
+input:focus{outline:2px solid var(--warna);outline-offset:1px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--warna);display:block;margin:10px 0}
+input[type=color]{padding:4px;height:44px}
+.atas{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--warna);color:#fff;border-radius:14px;padding:14px 18px;margin-bottom:16px}
+.atas h1{font-size:1.4rem;margin:0 auto 0 0}
+.atas a,.atas button{min-height:40px;padding:6px 16px;border-radius:8px;border:1px solid #ffffff80;background:#ffffff1f;color:#fff;font:600 .95rem system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+.baris{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 14px;background:#fffafa;border:1px solid #f0dede;border-radius:10px;padding:14px;margin-top:10px}
+.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:0 14px}
+.hapus{justify-self:start;align-self:end;min-height:44px;margin-bottom:10px;padding:8px 18px;border:1px solid #e3b4b4;border-radius:8px;background:#fff;color:#b3261e;font-weight:600;cursor:pointer}
+.tambah{width:100%;min-height:44px;margin-top:12px;border-radius:8px;border:2px dashed var(--warna);background:#fff;color:var(--warna);font-weight:600;cursor:pointer}
+.simpan{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:14px;background:#fff;border:1px solid #f0d4d4;border-radius:14px;padding:12px 16px;box-shadow:0 -4px 16px #0000000f}
+#status{margin-right:auto;font-weight:600}
+.simpan .btn{min-height:44px}
+[hidden]{display:none!important}

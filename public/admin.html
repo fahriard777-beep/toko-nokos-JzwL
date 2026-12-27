@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel Admin</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<main class="wrap admin">
+  <form id="login" class="kotak" hidden>
+    <h1>Panel Admin</h1>
+    <p id="info"></p>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <button id="tombol" class="btn">Masuk</button>
+    <p id="pesanLogin" role="alert"></p>
+  </form>
+  <form id="panel" hidden>
+    <fieldset id="isian">
+    <div class="atas"><h1>Panel Admin</h1><a href="/" target="_blank" rel="noopener">Lihat toko</a><button type="button" id="keluar">Keluar</button></div>
+    <section class="kotak"><h2>Jualan</h2><div id="produk"></div><button type="button" class="tambah" data-list="produk">+ Tambah jualan</button></section>
+    <section class="kotak"><h2>Pengaturan toko</h2><div id="toko" class="dua"></div></section>
+    <section class="kotak"><h2>Cara order</h2><div id="langkah"></div><button type="button" class="tambah" data-list="langkah">+ Tambah langkah</button></section>
+    <section class="kotak"><h2>FAQ</h2><div id="faq"></div><button type="button" class="tambah" data-list="faq">+ Tambah pertanyaan</button></section>
+    <div class="simpan"><span id="status" role="status"></span><button class="btn">Simpan perubahan</button></div>
+    </fieldset>
+  </form>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>

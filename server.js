@@ -1,0 +1,158 @@
+import { createServer } from "node:http";
+import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { join, extname } from "node:path";
+import { defaults, clean } from "./store.js";
+
+const PORT = process.env.PORT || 8080;
+const PASSWORD = process.env.ADMIN_PASSWORD || "";
+const DATA_DIR = process.env.RAILWAY_VOLUME_MOUNT_PATH || join(import.meta.dirname, "data");
+const FILE = join(DATA_DIR, "toko.json");
+const ADMIN_FILE = join(DATA_DIR, "admin.json");
+// The session ends after this long without a sign of life from the panel.
+const IDLE_MS = 5 * 60 * 1000;
+
+await mkdir(DATA_DIR, { recursive: true });
+let data;
+try {
+  data = JSON.parse(await readFile(FILE, "utf8"));
+} catch (err) {
+  // Only a missing file means a new shop; never overwrite a damaged one.
+  if (err.code !== "ENOENT") throw err;
+  data = defaults;
+}
+
+const hash = (s, salt) => scryptSync(String(s), salt, 32);
+const account = (password, salt = randomBytes(16).toString("hex")) => ({ salt, hash: hash(password, salt).toString("hex") });
+const matches = (password) => timingSafeEqual(hash(password, admin.salt), Buffer.from(admin.hash, "hex"));
+
+// ADMIN_PASSWORD, when set, overrides the claimed password (recovery path).
+let admin = PASSWORD ? account(PASSWORD) : null;
+if (!admin) {
+  try {
+    admin = JSON.parse(await readFile(ADMIN_FILE, "utf8"));
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+  }
+}
+
+const files = {
+  "/": "public/index.html",
+  "/admin": "public/admin.html",
+  "/style.css": "public/style.css",
+  "/admin.css": "public/admin.css",
+  "/app.js": "public/app.js",
+  "/admin.js": "public/admin.js",
+  "/gsap.js": "node_modules/gsap/dist/gsap.min.js",
+  "/scroll.js": "node_modules/gsap/dist/ScrollTrigger.min.js",
+};
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript" };
+let session = null; // only one person can be inside: { id, expires }
+const failures = new Map(); // ip -> recent wrong passwords
+let saving = Promise.resolve();
+
+const token = (req) => /(?:^|; )sesi=([a-f0-9]+)/.exec(req.headers.cookie || "")?.[1];
+const occupied = () => session !== null && session.expires > Date.now();
+function loggedIn(req) {
+  if (!occupied() || session.id !== token(req)) return false;
+  session.expires = Date.now() + IDLE_MS;
+  return true;
+}
+function enter(req, res) {
+  session = { id: randomBytes(32).toString("hex"), expires: Date.now() + IDLE_MS };
+  send(res, 200, { ok: true }, { "set-cookie": cookie(req, session.id, 86400) });
+}
+
+function send(res, status, body, headers = {}) {
+  res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", ...headers });
+  res.end(JSON.stringify(body));
+}
+
+async function body(req) {
+  if (!req.headers["content-type"]?.startsWith("application/json")) throw new Error("Format harus JSON");
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    if ((size += chunk.length) > 200_000) throw new Error("Data terlalu besar");
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks));
+}
+
+const cookie = (req, value, age) =>
+  `sesi=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}` +
+  (req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "");
+
+createServer(async (req, res) => {
+  try {
+    const path = new URL(req.url, "http://x").pathname;
+    const route = `${req.method} ${path}`;
+
+    if (route === "GET /api/toko") return send(res, 200, data);
+    if (route === "GET /api/sesi") return send(res, 200, { masuk: loggedIn(req), baru: !admin });
+
+    // First come, first served: the first password created owns the panel.
+    if (route === "POST /api/daftar") {
+      const { password } = await body(req);
+      if (typeof password !== "string" || password.length < 8) return send(res, 400, { error: "Password minimal 8 karakter." });
+      const next = account(password);
+      // Check and claim with no await in between, so only one request can win.
+      if (admin) return send(res, 409, { error: "Sudah ada admin. Anda kalah cepat." });
+      admin = next;
+      try {
+        await writeFile(ADMIN_FILE, JSON.stringify(next), { flag: "wx", mode: 0o600 });
+      } catch (err) {
+        admin = null;
+        throw err;
+      }
+      return enter(req, res);
+    }
+
+    if (route === "POST /api/login") {
+      if (!admin) return send(res, 409, { error: "Belum ada admin, muat ulang halaman." });
+      const { password } = await body(req);
+      // Counted per visitor, so a stranger guessing cannot lock the owner out.
+      const ip = req.headers["x-real-ip"] || req.socket.remoteAddress;
+      const recent = (failures.get(ip) || []).filter((t) => t > Date.now() - 60_000);
+      if (recent.length >= 10) return send(res, 429, { error: "Terlalu banyak percobaan, tunggu 1 menit." });
+      if (!matches(password)) {
+        failures.set(ip, [...recent, Date.now()]);
+        return send(res, 401, { error: "Password salah." });
+      }
+      if (occupied() && session.id !== token(req)) return send(res, 423, { error: "Panel sedang dipakai orang lain." });
+      return enter(req, res);
+    }
+
+    if (route === "POST /api/logout") {
+      if (loggedIn(req)) session = null;
+      return send(res, 200, { ok: true }, { "set-cookie": cookie(req, "", 0) });
+    }
+
+    if (route === "PUT /api/toko") {
+      if (!loggedIn(req)) return send(res, 401, { error: "Sesi habis, silakan masuk lagi." });
+      const next = clean(await body(req));
+      // One write at a time, so two saves cannot clobber the temp file.
+      saving = saving.catch(() => {}).then(async () => {
+        await writeFile(FILE + ".tmp", JSON.stringify(next, null, 2));
+        await rename(FILE + ".tmp", FILE);
+        data = next;
+      });
+      await saving;
+      return send(res, 200, data);
+    }
+
+    const file = req.method === "GET" && Object.hasOwn(files, path) && files[path];
+    if (!file) return send(res, 404, { error: "Tidak ditemukan" });
+    const content = await readFile(join(import.meta.dirname, file));
+    res.writeHead(200, {
+      "content-type": `${types[extname(file)]}; charset=utf-8`,
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "SAMEORIGIN",
+    });
+    res.end(content);
+  } catch (err) {
+    console.error(err);
+    const internal = Boolean(err.code);
+    send(res, internal ? 500 : 400, { error: internal ? "Gagal di server." : err.message });
+  }
+}).listen(PORT, "0.0.0.0", () => console.log(`Toko jalan di port ${PORT}`));

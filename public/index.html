@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toko Nokos</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="latar" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="berjalan"><div id="jalur"></div></div>
+<header class="wrap nav">
+  <a class="logo" href="/" data-t="nama"></a>
+  <nav><a href="#harga">Harga</a><a href="#cara">Cara order</a><a href="#faq">FAQ</a></nav>
+</header>
+<main>
+  <section class="wrap hero">
+    <h1 data-t="judul"></h1>
+    <p data-t="deskripsi"></p>
+    <a class="btn" href="#harga" data-t="tombol"></a>
+  </section>
+  <section class="wrap" id="harga">
+    <h2 data-t="judulProduk"></h2>
+    <input id="cari" type="search" placeholder="Cari layanan" aria-label="Cari layanan">
+    <div id="daftar" class="grid"></div>
+    <p id="kosong" hidden>Belum ada yang cocok.</p>
+  </section>
+  <section class="wrap" id="cara"><h2>Cara order</h2><ol id="langkah" class="grid steps"></ol></section>
+  <section class="wrap" id="faq"><h2>Pertanyaan umum</h2><div id="tanya"></div></section>
+</main>
+<footer class="wrap" data-t="footer"></footer>
+<script src="/gsap.js"></script>
+<script src="/scroll.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

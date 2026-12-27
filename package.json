@@ -1,0 +1,14 @@
+{
+  "name": "toko-nokos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js", "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1"
+  }
+}
