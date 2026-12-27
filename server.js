@@ -3,6 +3,7 @@ import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { join, extname } from "node:path";
 import { defaults, clean } from "./store.js";
+import { openBuyers } from "./buyers.js";
 
 const PORT = process.env.PORT || 8080;
 const PASSWORD = process.env.ADMIN_PASSWORD || "";
@@ -36,9 +37,13 @@ if (!admin) {
   }
 }
 
+const buyers = await openBuyers(DATA_DIR);
+
 const files = {
   "/": "public/index.html",
   "/admin": "public/admin.html",
+  "/masuk": "public/masuk.html",
+  "/masuk.js": "public/masuk.js",
   "/style.css": "public/style.css",
   "/admin.css": "public/admin.css",
   "/app.js": "public/app.js",
@@ -79,8 +84,9 @@ async function body(req, limit = 200_000) {
   return JSON.parse(Buffer.concat(chunks));
 }
 
-const cookie = (req, value, age) =>
-  `sesi=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}` +
+const buyerToken = (req) => /(?:^|; )pembeli=([a-f0-9]+)/.exec(req.headers.cookie || "")?.[1];
+const cookie = (req, value, age, name = "sesi") =>
+  `${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}` +
   (req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "");
 
 createServer(async (req, res) => {
@@ -126,6 +132,19 @@ createServer(async (req, res) => {
     if (route === "POST /api/logout") {
       if (loggedIn(req)) session = null;
       return send(res, 200, { ok: true }, { "set-cookie": cookie(req, "", 0) });
+    }
+
+    if (route === "GET /api/akun") return send(res, 200, { nama: buyers.name(buyerToken(req)) });
+    if (route === "POST /api/akun/daftar" || route === "POST /api/akun/masuk") {
+      const ip = req.headers["x-real-ip"] || req.socket.remoteAddress;
+      const action = path.endsWith("daftar") ? buyers.register : buyers.login;
+      const result = await action(await body(req, 2000), ip);
+      const headers = result.token ? { "set-cookie": cookie(req, result.token, result.age, "pembeli") } : {};
+      return send(res, result.status, result.body, headers);
+    }
+    if (route === "POST /api/akun/keluar") {
+      buyers.leave(buyerToken(req));
+      return send(res, 200, { ok: true }, { "set-cookie": cookie(req, "", 0, "pembeli") });
     }
 
     if (route === "PUT /api/toko") {

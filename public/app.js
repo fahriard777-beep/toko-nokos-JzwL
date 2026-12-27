@@ -7,10 +7,11 @@ const el = (tag, props = {}, ...children) => {
 const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
 const gerak = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 let data;
+let akun = null;
 
 function pesan({ nama, negara, harga }) {
   if (!data.toko.whatsapp) return alert("Nomor WhatsApp admin belum diatur.");
-  const teks = `Halo, saya mau pesan ${nama} - ${negara} (${rupiah(harga)}).`;
+  const teks = `Halo, saya mau pesan ${nama} - ${negara} (${rupiah(harga)}).${akun ? ` Username saya: ${akun}.` : ""}`;
   window.open(`https://wa.me/${data.toko.whatsapp}?text=${encodeURIComponent(teks)}`, "_blank", "noopener");
 }
 
@@ -93,3 +94,14 @@ fetch("/api/toko").then((r) => (r.ok ? r.json() : Promise.reject())).then((d) =>
 }).catch(() => {
   document.querySelector(".hero h1").textContent = "Toko gagal dimuat. Muat ulang halaman.";
 });
+
+// Logged-in buyers see their name; clicking it logs them out.
+fetch("/api/akun").then((r) => r.json()).then(({ nama }) => {
+  if (!nama) return;
+  akun = nama;
+  Object.assign($("masuk"), { textContent: `Keluar (${nama})`, onclick: async (e) => {
+    e.preventDefault();
+    await fetch("/api/akun/keluar", { method: "POST" });
+    location.reload();
+  } });
+}).catch(() => {});

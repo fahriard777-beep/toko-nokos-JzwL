@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masuk</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<main class="wrap">
+  <form id="akun" class="kotak masuk">
+    <h1>Login Pembeli</h1>
+    <nav class="pilihan"><a href="/masuk" aria-current="page">Pembeli</a><a href="/admin">Admin</a></nav>
+    <label>Username<input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="30"></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+    <button class="btn">Masuk</button>
+    <button type="button" id="ganti" class="teks">Belum punya akun? Daftar</button>
+    <p id="pesan" role="alert"></p>
+    <a href="/">Kembali ke toko</a>
+  </form>
+</main>
+<script src="/masuk.js"></script>
+</body>
+</html>

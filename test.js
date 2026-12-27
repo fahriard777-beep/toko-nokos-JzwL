@@ -61,3 +61,20 @@ test("data saved before the catalog fields still loads", async () => {
   assert.equal(produk[0].negara, "Indonesia");
   assert.equal(produk[0].kategori, "Nokos Indonesia");
 });
+
+test("buyers register and log in, and never reach the admin panel", async () => {
+  const user = { username: "Budi", password: "rahasia123" };
+  const made = await call("/api/akun/daftar", "POST", user);
+  assert.equal(made.status, 200);
+  const cookie = sesi(made);
+  assert.equal((await (await call("/api/akun", "GET", undefined, cookie)).json()).nama, "budi");
+  assert.equal((await call("/api/toko", "PUT", {}, cookie)).status, 401);
+  assert.equal((await call("/api/toko", "PUT", {}, cookie.replace("pembeli", "sesi"))).status, 401);
+  assert.equal((await call("/api/akun/daftar", "POST", user)).status, 409);
+  await stop();
+  await start();
+  assert.equal((await call("/api/akun/masuk", "POST", user)).status, 200);
+  assert.equal((await call("/api/akun/masuk", "POST", { ...user, password: "salah-salah" })).status, 401);
+  for (const p of ["/masuk", "/masuk.js"]) assert.equal((await call(p)).status, 200);
+  assert.equal((await call("/pembeli.json")).status, 404);
+});

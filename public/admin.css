@@ -2,10 +2,10 @@ body{background:#fdf3f3}
 .admin{max-width:900px;padding:16px}
 .kotak{background:#fff;border:1px solid #f0d4d4;border-top:4px solid var(--warna);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px #c81e1e12}
 .kotak h2{color:var(--warna);margin-bottom:6px}
-#login{max-width:380px;margin:48px auto}
-#login h1{font-size:1.8rem;color:var(--warna)}
-#login .btn{width:100%}
-#pesanLogin{color:#b3261e;margin-top:8px}
+.masuk{max-width:380px;margin:48px auto}
+.masuk h1{font-size:1.8rem;color:var(--warna)}
+.masuk .btn{width:100%}
+#pesanLogin,#pesan{color:#b3261e;margin-top:8px}
 #isian{border:0;min-width:0}
 label{display:block;font-size:.85rem;font-weight:600;min-width:0}
 /* 16px keeps iPhone from zooming in when a field is tapped */
@@ -25,3 +25,7 @@ input[type=color]{padding:4px;height:44px}
 .simpan .btn{min-height:44px}
 [hidden]{display:none!important}
 .pratinjau{width:64px;height:64px;border-radius:12px;object-fit:cover;display:block;margin-bottom:8px}
+.pilihan{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}
+.pilihan a{text-align:center;padding:10px;border-radius:8px;border:1px solid var(--warna);color:var(--warna);font-weight:600}
+.pilihan a[aria-current]{background:var(--warna);color:#fff}
+.teks{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--warna);font:600 .95rem system-ui,sans-serif;cursor:pointer}
