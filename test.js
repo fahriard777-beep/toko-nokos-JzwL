@@ -1,7 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -32,10 +32,10 @@ test("admin, save and restart", async () => {
   assert.equal((await call("/api/login", "POST", { password: "rahasia123" })).status, 423);
 
   const data = await (await call("/api/toko")).json();
-  data.produk.push({ nama: "Netflix", harga: 5000, tersedia: false });
+  data.produk.push({ nama: "Netflix", harga: 5000, tersedia: false, foto: "data:image/png;base64,iVBORw0KGgo=" });
   data.toko.whatsapp = "0812-3456-789";
   assert.equal((await call("/api/toko", "PUT", data, cookie)).status, 200);
-  for (const bad of [null, {}, { ...data, produk: [{ nama: "x", harga: -1 }] }])
+  for (const bad of [null, {}, { ...data, produk: [{ nama: "x", harga: -1 }] }, { ...data, produk: [{ nama: "x", harga: 1, foto: "javascript:alert(1)" }] }])
     assert.equal((await call("/api/toko", "PUT", bad, cookie)).status, 400);
 
   await stop();
@@ -50,4 +50,14 @@ test("admin, save and restart", async () => {
 test("private files are not served", async () => {
   for (const p of ["/server.js", "/data/admin.json", "/admin.json", "/..%2fserver.js"]) assert.equal((await call(p)).status, 404);
   for (const p of ["/", "/admin", "/gsap.js", "/scroll.js", "/admin.css"]) assert.equal((await call(p)).status, 200);
+});
+
+test("data saved before the catalog fields still loads", async () => {
+  await stop();
+  await writeFile(join(dir, "toko.json"), JSON.stringify({ toko: { nama: "Lama" }, produk: [{ nama: "WhatsApp", harga: 8000 }], langkah: [], faq: [] }));
+  await start();
+  const { toko, produk } = await (await call("/api/toko")).json();
+  assert.equal(toko.nama, "Lama");
+  assert.equal(produk[0].negara, "Indonesia");
+  assert.equal(produk[0].kategori, "Nokos Indonesia");
 });

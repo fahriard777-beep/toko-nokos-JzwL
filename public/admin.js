@@ -7,17 +7,70 @@ const el = (tag, props = {}, ...children) => {
 const labels = {
   nama: "Nama toko", judul: "Judul utama", deskripsi: "Deskripsi", tombol: "Teks tombol utama",
   judulProduk: "Judul daftar jualan", pengumuman: "Teks berjalan", whatsapp: "Nomor WhatsApp admin",
-  warna: "Warna toko", footer: "Teks bawah",
+  warna: "Warna toko", kategori: "Kategori katalog (pisahkan dengan koma)", footer: "Teks bawah",
 };
 const bidang = {
-  produk: [["nama", "Nama"], ["harga", "Harga (Rp)", "number"], ["keterangan", "Keterangan"], ["tersedia", "Tersedia", "checkbox"]],
+  produk: [["nama", "Nama"], ["aplikasi", "Aplikasi"], ["negara", "Negara"], ["kategori", "Kategori", "select"],
+    ["harga", "Harga (Rp)", "number"], ["pengiriman", "Pengiriman"], ["keterangan", "Deskripsi"],
+    ["foto", "Foto", "foto"], ["tersedia", "Tersedia", "checkbox"]],
   langkah: [["judul", "Judul"], ["isi", "Isi"]],
   faq: [["judul", "Pertanyaan"], ["isi", "Jawaban"]],
 };
 let dirty = false;
 let baru = false;
 
+const daftarKategori = () =>
+  ($("toko").querySelector('[name="kategori"]')?.value || "").split(",").map((k) => k.trim()).filter(Boolean);
+
+// Shrinks any photo to a small square before it is saved.
+async function kecilkan(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const sisi = Math.min(img.width, img.height);
+    const kanvas = el("canvas", { width: 128, height: 128 });
+    kanvas.getContext("2d").drawImage(img, (img.width - sisi) / 2, (img.height - sisi) / 2, sisi, sisi, 0, 0, 128, 128);
+    return kanvas.toDataURL("image/png");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function foto(value) {
+  const simpan = el("input", { type: "hidden", name: "foto", value });
+  const lihat = el("img", { className: "pratinjau", alt: "Foto saat ini", src: value || "", hidden: !value });
+  const buang = el("button", { type: "button", className: "hapus", textContent: "Buang foto", hidden: !value });
+  const pilih = el("input", { type: "file", accept: "image/*" });
+  const pasang = (v) => {
+    simpan.value = v;
+    if (v) lihat.src = v;
+    lihat.hidden = buang.hidden = !v;
+    ubah();
+  };
+  buang.onclick = () => { pilih.value = ""; pasang(""); };
+  pilih.onchange = async () => {
+    if (!pilih.files[0]) return;
+    $("isian").disabled = true; // saving must wait for the photo
+    try {
+      pasang(await kecilkan(pilih.files[0]));
+    } catch {
+      alert("Foto tidak bisa dibaca. Pakai file JPG atau PNG.");
+    } finally {
+      $("isian").disabled = false;
+    }
+  };
+  return el("div", { className: "foto" }, el("label", {}, "Foto", pilih), lihat, buang, simpan);
+}
+
 const input = (key, value, type = "text") => {
+  if (type === "select") {
+    const pilihan = [...new Set([...daftarKategori(), value].filter(Boolean))];
+    const node = el("select", { name: key }, ...pilihan.map((v) => new Option(v)));
+    node.value = value || pilihan[0] || "";
+    return node;
+  }
   const node = el("input", { name: key, type });
   if (type === "checkbox") node.checked = value;
   else node.value = value;
@@ -28,7 +81,7 @@ const input = (key, value, type = "text") => {
 
 function baris(list, item) {
   const row = el("div", { className: "baris" },
-    ...bidang[list].map(([key, label, type]) => el("label", {}, label, input(key, item[key] ?? "", type))),
+    ...bidang[list].map(([key, label, type]) => type === "foto" ? foto(item[key] ?? "") : el("label", {}, label, input(key, item[key] ?? "", type))),
     el("button", { type: "button", className: "hapus", textContent: "Hapus", onclick: () => {
       const nama = row.querySelector("input").value.trim();
       if (!confirm(`Hapus ${nama ? `"${nama}"` : "baris ini"}?`)) return;
@@ -46,7 +99,7 @@ function isi(data) {
 }
 
 const ubah = () => { dirty = true; $("status").textContent = "Belum disimpan"; };
-const baca = (node) => Object.fromEntries([...node.querySelectorAll("input")].map((i) =>
+const baca = (node) => Object.fromEntries([...node.querySelectorAll("input[name], select[name]")].map((i) =>
   [i.name, i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value]));
 
 async function api(url, method = "GET", body) {

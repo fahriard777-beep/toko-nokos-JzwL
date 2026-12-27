@@ -15,7 +15,7 @@ const IDLE_MS = 5 * 60 * 1000;
 await mkdir(DATA_DIR, { recursive: true });
 let data;
 try {
-  data = JSON.parse(await readFile(FILE, "utf8"));
+  data = clean(JSON.parse(await readFile(FILE, "utf8")));
 } catch (err) {
   // Only a missing file means a new shop; never overwrite a damaged one.
   if (err.code !== "ENOENT") throw err;
@@ -68,12 +68,12 @@ function send(res, status, body, headers = {}) {
   res.end(JSON.stringify(body));
 }
 
-async function body(req) {
+async function body(req, limit = 200_000) {
   if (!req.headers["content-type"]?.startsWith("application/json")) throw new Error("Format harus JSON");
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
-    if ((size += chunk.length) > 200_000) throw new Error("Data terlalu besar");
+    if ((size += chunk.length) > limit) throw new Error("Data terlalu besar");
     chunks.push(chunk);
   }
   return JSON.parse(Buffer.concat(chunks));
@@ -130,7 +130,7 @@ createServer(async (req, res) => {
 
     if (route === "PUT /api/toko") {
       if (!loggedIn(req)) return send(res, 401, { error: "Sesi habis, silakan masuk lagi." });
-      const next = clean(await body(req));
+      const next = clean(await body(req, 6_000_000));
       // One write at a time, so two saves cannot clobber the temp file.
       saving = saving.catch(() => {}).then(async () => {
         await writeFile(FILE + ".tmp", JSON.stringify(next, null, 2));

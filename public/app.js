@@ -8,21 +8,54 @@ const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
 const gerak = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 let data;
 
-function pesan({ nama, harga }) {
+function pesan({ nama, negara, harga }) {
   if (!data.toko.whatsapp) return alert("Nomor WhatsApp admin belum diatur.");
-  const teks = `Halo, saya mau pesan ${nama} (${rupiah(harga)}).`;
+  const teks = `Halo, saya mau pesan ${nama} - ${negara} (${rupiah(harga)}).`;
   window.open(`https://wa.me/${data.toko.whatsapp}?text=${encodeURIComponent(teks)}`, "_blank", "noopener");
 }
 
-function tampilkan(cari = "") {
-  const hasil = data.produk.filter((p) => p.nama.toLowerCase().includes(cari.toLowerCase().trim()));
+let kategori = ""; // "" means all
+
+const logo = (p) => p.foto
+  ? el("img", { className: "logo-app", src: p.foto, alt: "" })
+  : el("span", { className: "logo-app", textContent: p.aplikasi[0].toUpperCase() });
+
+function tampilkan() {
+  const cari = $("cari").value.toLowerCase().trim();
+  const negara = $("negara").value;
+  const aplikasi = $("aplikasi").value;
+  const hasil = data.produk.filter((p) =>
+    (!kategori || p.kategori === kategori) &&
+    (!negara || p.negara === negara) &&
+    (!aplikasi || p.aplikasi === aplikasi) &&
+    `${p.nama} ${p.aplikasi} ${p.negara}`.toLowerCase().includes(cari));
   $("daftar").replaceChildren(...hasil.map((p) => el("article", {},
-    el("h3", { textContent: p.nama }),
-    ...(p.keterangan ? [el("p", { textContent: p.keterangan })] : []),
-    el("strong", { textContent: rupiah(p.harga) }),
-    el("button", { className: "btn", textContent: p.tersedia ? "Pesan" : "Habis", disabled: !p.tersedia, onclick: () => pesan(p) }),
+    logo(p),
+    el("div", { className: "info" },
+      el("h3", { textContent: p.nama }),
+      el("small", { textContent: `${p.negara} · ${p.pengiriman}` }),
+      ...(p.keterangan ? [el("small", { textContent: p.keterangan })] : []),
+      el("strong", { textContent: rupiah(p.harga) })),
+    el("button", { className: "btn", textContent: p.tersedia ? "Beli" : "Habis", disabled: !p.tersedia, onclick: () => pesan(p) }),
   )));
   $("kosong").hidden = hasil.length > 0;
+}
+
+function saringan() {
+  const tombol = ["", ...data.toko.kategori.split(",").map((k) => k.trim()).filter(Boolean)].map((k) =>
+    el("button", { type: "button", textContent: k || "Semua", ariaPressed: String(k === kategori), onclick: () => {
+      kategori = k;
+      tombol.forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === (k || "Semua"))));
+      tampilkan();
+    } }));
+  tombol[0].setAttribute("aria-pressed", "true");
+  $("tab").replaceChildren(...tombol);
+  for (const [id, semua] of [["negara", "Semua negara"], ["aplikasi", "Semua aplikasi"]]) {
+    const pilihan = [...new Set(data.produk.map((p) => p[id]))].sort((a, b) => a.localeCompare(b));
+    $(id).replaceChildren(new Option(semua, ""), ...pilihan.map((v) => new Option(v)));
+    $(id).onchange = tampilkan;
+  }
+  $("cari").oninput = tampilkan;
 }
 
 function animasi() {
@@ -37,8 +70,8 @@ function animasi() {
   });
   gsap.to("#jalur", { xPercent: -50, duration: 30, repeat: -1, ease: "none" });
   gsap.to(".latar", { yPercent: -12, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 1 } });
-  gsap.utils.toArray("main h2, article, .steps li, details").forEach((node) => {
-    gsap.from(node, { y: 40, opacity: 0, duration: 0.6, scrollTrigger: { trigger: node, start: "top 92%", once: true } });
+  gsap.utils.toArray("main h2, #daftar, .steps li, details").forEach((node) => {
+    gsap.from(node, { y: 40, opacity: 0, duration: 0.6, scrollTrigger: { trigger: node, start: "top 98%", once: true } });
   });
 }
 
@@ -53,8 +86,9 @@ fetch("/api/toko").then((r) => (r.ok ? r.json() : Promise.reject())).then((d) =>
   else $("jalur").parentElement.hidden = true;
   $("langkah").append(...d.langkah.map((l) => el("li", {}, el("b", { textContent: l.judul }), l.isi)));
   $("tanya").append(...d.faq.map((f) => el("details", {}, el("summary", { textContent: f.judul }), el("p", { textContent: f.isi }))));
+  saringan();
   tampilkan();
-  $("cari").oninput = (e) => tampilkan(e.target.value);
+  if (t.whatsapp) Object.assign($("chat"), { href: `https://wa.me/${t.whatsapp}`, hidden: false });
   animasi();
 }).catch(() => {
   document.querySelector(".hero h1").textContent = "Toko gagal dimuat. Muat ulang halaman.";
