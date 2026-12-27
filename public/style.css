@@ -36,3 +36,20 @@ body{overflow-x:hidden}
 #jalur span{white-space:pre}
 article p{color:#6b5252;font-size:.9rem}
 article button{margin-top:auto}
+.tab{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+.tab button{flex:none;min-height:44px;padding:8px 20px;border-radius:99px;border:1px solid #e3caca;background:#fff;color:inherit;font:600 .95rem system-ui,sans-serif;cursor:pointer}
+.tab button[aria-pressed=true]{background:var(--warna);border-color:var(--warna);color:#fff}
+#cari,select{font-size:16px;color:inherit;background-color:#fff}
+.saring{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+select{min-width:0;width:100%;min-height:46px;padding:8px 10px;border:1px solid #e3caca;border-radius:8px}
+.katalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.katalog article{flex-direction:row;align-items:center;gap:14px;padding:14px}
+.katalog .info{flex:1;min-width:0;display:flex;flex-direction:column}
+.katalog article strong{font-size:1.15rem}
+.katalog small{color:#6b5252}
+.katalog article button{margin:0;flex:none;padding:10px 18px}
+.logo-app{flex:none;width:56px;height:56px;border-radius:14px;object-fit:cover}
+span.logo-app{display:grid;place-items:center;background:var(--warna);color:#fff;font-weight:800;font-size:1.5rem}
+.chat{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 6px 20px #0003}
+.chat[hidden]{display:none}
+footer{padding-bottom:88px}

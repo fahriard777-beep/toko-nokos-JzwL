@@ -11,7 +11,7 @@
 <div class="berjalan"><div id="jalur"></div></div>
 <header class="wrap nav">
   <a class="logo" href="/" data-t="nama"></a>
-  <nav><a href="#harga">Harga</a><a href="#cara">Cara order</a><a href="#faq">FAQ</a></nav>
+  <nav><a href="#harga">Katalog</a><a href="#cara">Cara order</a><a href="#faq">FAQ</a></nav>
 </header>
 <main>
   <section class="wrap hero">
@@ -21,13 +21,19 @@
   </section>
   <section class="wrap" id="harga">
     <h2 data-t="judulProduk"></h2>
-    <input id="cari" type="search" placeholder="Cari layanan" aria-label="Cari layanan">
-    <div id="daftar" class="grid"></div>
+    <div id="tab" class="tab" role="group" aria-label="Kategori"></div>
+    <input id="cari" type="search" placeholder="Cari aplikasi atau negara..." aria-label="Cari aplikasi atau negara">
+    <div class="saring">
+      <select id="negara" aria-label="Negara"></select>
+      <select id="aplikasi" aria-label="Aplikasi"></select>
+    </div>
+    <div id="daftar" class="katalog"></div>
     <p id="kosong" hidden>Belum ada yang cocok.</p>
   </section>
   <section class="wrap" id="cara"><h2>Cara order</h2><ol id="langkah" class="grid steps"></ol></section>
   <section class="wrap" id="faq"><h2>Pertanyaan umum</h2><div id="tanya"></div></section>
 </main>
+<a id="chat" class="btn chat" target="_blank" rel="noopener" hidden>Chat Admin</a>
 <footer class="wrap" data-t="footer"></footer>
 <script src="/gsap.js"></script>
 <script src="/scroll.js"></script>
