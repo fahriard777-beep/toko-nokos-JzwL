@@ -7,6 +7,7 @@ const el = (tag, props = {}, ...children) => {
 const labels = {
   nama: "Nama toko", judul: "Judul utama", deskripsi: "Deskripsi", tombol: "Teks tombol utama",
   judulProduk: "Judul daftar jualan", pengumuman: "Teks berjalan", whatsapp: "Nomor WhatsApp admin",
+  pembayaran: "Petunjuk pembayaran (rekening / e-wallet)",
   warna: "Warna toko", kategori: "Kategori katalog (pisahkan dengan koma)", footer: "Teks bawah",
 };
 const bidang = {

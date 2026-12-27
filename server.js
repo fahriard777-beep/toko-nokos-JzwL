@@ -4,6 +4,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { join, extname } from "node:path";
 import { defaults, clean } from "./store.js";
 import { openBuyers } from "./buyers.js";
+import { openWallet, image, fail } from "./wallet.js";
 
 const PORT = process.env.PORT || 8080;
 const PASSWORD = process.env.ADMIN_PASSWORD || "";
@@ -38,12 +39,16 @@ if (!admin) {
 }
 
 const buyers = await openBuyers(DATA_DIR);
+const wallet = await openWallet(DATA_DIR);
+const QRIS_FILE = join(DATA_DIR, "qris.json");
 
 const files = {
   "/": "public/index.html",
   "/admin": "public/admin.html",
   "/masuk": "public/masuk.html",
   "/masuk.js": "public/masuk.js",
+  "/img.js": "public/img.js",
+  "/kelola.js": "public/kelola.js",
   "/style.css": "public/style.css",
   "/admin.css": "public/admin.css",
   "/app.js": "public/app.js",
@@ -71,6 +76,11 @@ function enter(req, res) {
 function send(res, status, body, headers = {}) {
   res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", ...headers });
   res.end(JSON.stringify(body));
+}
+
+function picture(res, { type, bytes }) {
+  res.writeHead(200, { "content-type": type, "cache-control": "no-store", "x-content-type-options": "nosniff" });
+  res.end(bytes);
 }
 
 async function body(req, limit = 200_000) {
@@ -147,6 +157,61 @@ createServer(async (req, res) => {
       return send(res, 200, { ok: true }, { "set-cookie": cookie(req, "", 0, "pembeli") });
     }
 
+    if (route === "GET /qris") {
+      let saved;
+      try {
+        saved = JSON.parse(await readFile(QRIS_FILE, "utf8"));
+      } catch (err) {
+        if (err.code === "ENOENT") throw fail(404, "QRIS belum diunggah.");
+        throw err;
+      }
+      return picture(res, image(saved.gambar));
+    }
+
+    // Buyer only: everything here acts on the logged-in buyer's own money.
+    if (path === "/api/saya" || path === "/api/deposit" || path === "/api/order") {
+      const nama = buyers.name(buyerToken(req));
+      if (!nama) throw fail(401, "Silakan masuk dulu.");
+      if (route === "GET /api/saya") return send(res, 200, { nama, ...wallet.mine(nama) });
+      if (route === "POST /api/deposit") {
+        const { jumlah, bukti } = await body(req, 2_100_000);
+        await wallet.deposit(nama, jumlah, bukti);
+        return send(res, 200, { ok: true });
+      }
+      if (route === "POST /api/order") {
+        const want = await body(req, 2000);
+        const produk = data.produk.find((p) => ["nama", "negara", "kategori", "harga"].every((k) => p[k] === want[k]));
+        if (!produk) throw fail(409, "Harga atau produk berubah, muat ulang halaman.");
+        if (!produk.tersedia) throw fail(409, "Stok sedang habis.");
+        await wallet.order(nama, produk);
+        return send(res, 200, { ok: true });
+      }
+    }
+
+    if (path.startsWith("/api/admin/")) {
+      if (!loggedIn(req)) throw fail(401, "Sesi habis, silakan masuk lagi.");
+      const [, , , kind, key] = path.split("/");
+      if (route === "GET /api/admin/transaksi") return send(res, 200, wallet.all());
+      if (req.method === "GET" && kind === "bukti") return picture(res, await wallet.proof(key));
+      if (req.method === "POST" && kind === "deposit") {
+        const { terima } = await body(req, 2000);
+        if (typeof terima !== "boolean") throw fail(400, "Pilihan tidak valid.");
+        await wallet.decide(key, terima);
+        return send(res, 200, { ok: true });
+      }
+      if (req.method === "POST" && kind === "order") {
+        await wallet.handle(key, await body(req, 2000));
+        return send(res, 200, { ok: true });
+      }
+      if (route === "PUT /api/admin/qris") {
+        const { gambar } = await body(req, 2_100_000);
+        image(gambar);
+        await writeFile(QRIS_FILE + ".tmp", JSON.stringify({ gambar }));
+        await rename(QRIS_FILE + ".tmp", QRIS_FILE);
+        return send(res, 200, { ok: true });
+      }
+    }
+
     if (route === "PUT /api/toko") {
       if (!loggedIn(req)) return send(res, 401, { error: "Sesi habis, silakan masuk lagi." });
       const next = clean(await body(req, 6_000_000));
@@ -172,6 +237,6 @@ createServer(async (req, res) => {
   } catch (err) {
     console.error(err);
     const internal = Boolean(err.code);
-    send(res, internal ? 500 : 400, { error: internal ? "Gagal di server." : err.message });
+    send(res, err.status || (internal ? 500 : 400), { error: internal ? "Gagal di server." : err.message });
   }
 }).listen(PORT, "0.0.0.0", () => console.log(`Toko jalan di port ${PORT}`));

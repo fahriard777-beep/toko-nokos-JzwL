@@ -29,3 +29,8 @@ input[type=color]{padding:4px;height:44px}
 .pilihan a{text-align:center;padding:10px;border-radius:8px;border:1px solid var(--warna);color:var(--warna);font-weight:600}
 .pilihan a[aria-current]{background:var(--warna);color:#fff}
 .teks{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--warna);font:600 .95rem system-ui,sans-serif;cursor:pointer}
+#kelola .kartu{background:#fffafa}
+.aksi{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.aksi input{flex:1 1 180px;width:auto;margin:0}
+.aksi .btn{min-height:44px}
+.bukti{display:block;max-width:min(260px,100%);max-height:360px;margin:8px 0;border-radius:8px}
